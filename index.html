@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WU88 OPEN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tilt+Warp&family=Baloo+2:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FA812F;
+    --ink:#484848;
+    --muted:#898989;
+    --line:#d3d3d3;
+    --bg-dot:#e3e3e3;
+    --soft:#f8f8f8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;overflow:hidden;}
+  body{
+    background:#ffffff;
+    font-family:'Baloo 2','Noto Sans TC',sans-serif;
+    overflow:hidden;
+    position:relative;
+  }
+
+  /* full-bleed dotted field background */
+  .dot-field{
+    position:absolute;inset:0;
+    background-image: radial-gradient(var(--bg-dot) 1.6px, transparent 1.6px);
+    background-size: 60px 60px;
+    background-position: 40px 20px;
+    pointer-events:none;
+  }
+
+  .stage{
+    position:relative;
+    width:100%;height:100vh;
+    max-width:1728px;margin:0 auto;
+  }
+
+  .divider{
+    position:absolute;
+    right:41px;top:0;
+    width:1px;height:100%;
+    background:var(--line);
+  }
+
+  /* data-cloud graphic */
+  .dots-ball-wrap{
+    position:absolute;
+    left:0;top:0;
+    width:100%;height:100%;
+    pointer-events:none;
+    z-index:1;
+  }
+  .data-cloud{
+    position:absolute;
+    left:242px;top:-18px;
+    width:min(76vw,980px);
+    height:calc(100vh + 36px);
+  }
+  #cloud-canvas{
+    width:100%;
+    height:100%;
+    display:block;
+  }
+  .chapter-plate{
+    position:absolute;
+    left:640px;
+    bottom:74px;
+    width:270px;
+    min-height:110px;
+    border-left:1px solid rgba(72,72,72,.22);
+    padding:4px 0 0 24px;
+    color:var(--ink);
+    opacity:.78;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .chapter-plate.is-switching{
+    opacity:0;
+    transform:translateY(10px);
+  }
+  .chapter-kicker{
+    color:var(--orange);
+    font-size:13px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+  }
+  .chapter-name{
+    margin-top:8px;
+    font-family:'Tilt Warp','Noto Sans TC',sans-serif;
+    font-size:26px;
+    line-height:29px;
+    letter-spacing:.08em;
+  }
+  .chapter-text{
+    margin-top:12px;
+    max-width:220px;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.45;
+  }
+  /* two independent corner dot-grids (NOT part of the panel) */
+  .corner-dots{
+    position:absolute;
+    display:grid;
+    grid-template-columns:repeat(6,5px);
+    grid-auto-rows:5px;
+    gap:10px;
+    z-index:2;
+  }
+  .corner-dots span{width:5px;height:5px;border-radius:50%;background:var(--orange);}
+  .corner-dots.grid-a{left:80px;top:0;}       /* pokes above the panel's top edge */
+  .corner-dots.grid-b{right:80px;bottom:80px;} /* sits near the bottom of the side nav */
+
+  /* glass panel */
+  .panel{
+    position:absolute;
+    left:40px;top:40px;bottom:40px;
+    width:508px;
+    border-radius:50px;
+    border:1px solid var(--line);
+    background:linear-gradient(90deg, rgba(255,255,255,0.98) 19%, rgba(255,255,255,0) 100%);
+    backdrop-filter:blur(10px);
+    padding:120px 20px 0 40px;
+    z-index:1;
+    transition:transform .75s cubic-bezier(.76,0,.24,1), opacity .45s ease;
+  }
+
+  .content-swap{position:relative;z-index:1;}
+  .panel h1{
+    font-family:'Tilt Warp',sans-serif;
+    font-weight:400;
+    font-size:100px;
+    line-height:96px;
+    letter-spacing:.28em;
+    color:var(--ink);
+    transition:opacity .25s ease;
+  }
+  .panel h1.compact-title{
+    font-family:'Noto Sans TC',sans-serif;
+    font-size:84px;
+    line-height:1;
+    letter-spacing:.04em;
+    font-weight:900;
+    white-space:nowrap;
+  }
+  .panel .fade{opacity:0;}
+  .panel-copy{
+    width:330px;
+    margin-top:34px;
+    color:var(--muted);
+    font-size:17px;
+    line-height:1.52;
+    letter-spacing:.6px;
+    transition:opacity .25s ease;
+  }
+  .next-page-btn{
+    all:unset;
+    position:absolute;
+    left:40px;
+    bottom:36px;
+    min-width:176px;
+    min-height:52px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    padding:0 24px;
+    color:#fff;
+    background:var(--orange);
+    border-radius:999px;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:2px;
+    z-index:2;
+    box-shadow:0 12px 26px rgba(250,129,47,.22);
+    transition:background .2s ease, transform .2s ease, opacity .25s ease, box-shadow .2s ease;
+  }
+  .next-page-btn::before{
+    content:none;
+  }
+  .next-page-btn::after{
+    content:"";
+    width:28px;
+    height:1px;
+    background:#fff;
+    box-shadow:8px 0 0 -7px #fff;
+  }
+  .next-page-btn:hover{
+    background:#f07320;
+    box-shadow:0 14px 30px rgba(250,129,47,.3);
+    transform:translateX(4px);
+  }
+  .next-page-btn.is-disabled{
+    opacity:.36;
+    pointer-events:none;
+  }
+  .panel-meta{
+    display:none;
+  }
+
+  /* right nav */
+  .side-nav{
+    position:absolute;
+    right:65px;top:50%;
+    transform:translateY(-50%);
+    display:flex;flex-direction:column;
+    align-items:flex-end;
+    gap:34px;
+    z-index:3;
+    transition:transform .75s cubic-bezier(.76,0,.24,1), opacity .45s ease;
+  }
+  .side-nav button{
+    all:unset;
+    cursor:pointer;
+    font-family:'Baloo 2','Noto Sans TC',sans-serif;
+    font-size:16px;
+    letter-spacing:1px;
+    color:var(--muted);
+    position:relative;
+    padding:4px 0;
+    text-align:right;
+    transition:color .2s ease;
+  }
+  .side-nav button:hover{color:var(--ink);}
+  .side-nav button.active{
+    color:var(--ink);
+    font-size:20px;
+    font-weight:700;
+  }
+  .nav-orbit{
+    position:absolute;
+    right:-28px;
+    width:8px;height:8px;
+    background:var(--orange);
+    border:none;
+    border-radius:50%;
+    pointer-events:none;
+    transition:top .3s ease;
+  }
+
+  .cursor-orb{
+    position:fixed;
+    left:0;top:0;
+    width:26px;height:26px;
+    margin:-13px 0 0 -13px;
+    border:1px solid rgba(250,129,47,.65);
+    border-radius:50%;
+    pointer-events:none;
+    z-index:10;
+    opacity:0;
+    transition:opacity .2s ease;
+    mix-blend-mode:multiply;
+  }
+  .cursor-orb::after{
+    content:"";
+    position:absolute;
+    width:4px;height:4px;
+    left:10px;top:10px;
+    border-radius:50%;
+    background:var(--orange);
+  }
+  .subpage-sheet{
+    position:fixed;
+    inset:64px;
+    z-index:5;
+    border:1px solid rgba(211,211,211,.9);
+    border-radius:46px;
+    background:linear-gradient(180deg, rgba(255,255,255,.75) 0%, rgba(255,255,255,.42) 100%);
+    backdrop-filter:blur(8px);
+    transform:translateY(calc(100vh + 64px));
+    opacity:0;
+    pointer-events:none;
+    transition:transform .75s cubic-bezier(.76,0,.24,1), opacity .35s ease;
+    padding:68px 72px;
+  }
+  .subpage-kicker{
+    color:var(--orange);
+    font-size:13px;
+    letter-spacing:3px;
+  }
+  .subpage-title{
+    margin-top:18px;
+    font-family:'Noto Sans TC',sans-serif;
+    font-size:72px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:.04em;
+    color:var(--ink);
+  }
+  .subpage-copy{
+    margin-top:26px;
+    width:min(560px, 58vw);
+    color:var(--muted);
+    font-size:18px;
+    line-height:1.65;
+    letter-spacing:.5px;
+  }
+  .subpage-back{
+    all:unset;
+    position:absolute;
+    left:72px;
+    bottom:58px;
+    display:inline-flex;
+    align-items:center;
+    gap:16px;
+    cursor:pointer;
+    color:var(--muted);
+    font-size:13px;
+    letter-spacing:2.8px;
+  }
+  .subpage-back::before{
+    content:"";
+    width:34px;
+    height:1px;
+    background:var(--orange);
+  }
+  .stage.page-open .panel,
+  .stage.page-open .side-nav,
+  .stage.page-open .chapter-plate{
+    transform:translateY(-115vh);
+    opacity:0;
+    pointer-events:none;
+  }
+  .stage.page-open .dots-ball-wrap{
+    transform:translateY(18px);
+  }
+  .stage.page-open .subpage-sheet{
+    transform:translateY(0);
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  @media (max-width:1100px){
+    .side-nav{display:none;}
+    .dots-ball-wrap{opacity:.5;}
+    .panel{width:calc(100% - 80px);}
+    .data-cloud{left:12%;width:120vw;opacity:.65;}
+    .chapter-plate{display:none;}
+  }
+  @media (max-width:720px){
+    .panel{
+      left:22px;right:22px;top:24px;bottom:24px;
+      width:auto;
+      border-radius:34px;
+      padding:88px 24px 0;
+    }
+    .panel h1{
+      font-size:62px;
+      line-height:61px;
+      letter-spacing:18px;
+    }
+    .panel-copy{width:auto;font-size:15px;}
+    .corner-dots.grid-a{left:38px;}
+    .corner-dots.grid-b{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="dot-field"></div>
+<div class="stage">
+  <div class="divider"></div>
+
+  <div class="dots-ball-wrap">
+    <div class="data-cloud">
+      <canvas id="cloud-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="chapter-plate" id="chapter-plate">
+      <div class="chapter-kicker" id="chapter-kicker">資料雲 01</div>
+      <div class="chapter-name" id="chapter-name">首頁入口</div>
+      <div class="chapter-text" id="chapter-text">用抽象場景建立第一印象，保留後續延展的空間。</div>
+    </div>
+  </div>
+
+  <div class="corner-dots grid-a">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="corner-dots grid-b">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="panel">
+    <div class="content-swap">
+      <h1 id="panel-title">WU88<br/>OPEN</h1>
+      <p class="panel-copy" id="panel-copy">一座以資料雲、毛玻璃與互動節奏構成的品牌樣板首頁。</p>
+    </div>
+    <button class="next-page-btn" id="next-page-btn" type="button">進入下一頁</button>
+    <div class="panel-meta" id="panel-meta">滑動探索</div>
+  </div>
+
+  <nav class="side-nav" id="side-nav">
+    <button class="active" data-key="home">首頁</button>
+    <button data-key="components">元件介紹</button>
+    <button data-key="colors">色彩系統</button>
+    <button data-key="templates">版型樣板介紹</button>
+    <button data-key="contact">聯繫我們</button>
+    <span class="nav-orbit" id="nav-orbit"></span>
+  </nav>
+
+  <section class="subpage-sheet" id="subpage-sheet" aria-hidden="true">
+    <div class="subpage-kicker" id="subpage-kicker">下一頁</div>
+    <h2 class="subpage-title" id="subpage-title">元件介紹</h2>
+    <p class="subpage-copy" id="subpage-copy">按鈕、導覽、資料雲、游標跟隨與章節切換，先被整理成可重複使用的互動元件。</p>
+    <button class="subpage-back" id="subpage-back" type="button">返回上一層</button>
+  </section>
+</div>
+<div class="cursor-orb" id="cursor-orb"></div>
+
+<script>
+  const chapters = [
+    {
+      key: "home",
+      title: "WU88<br/>OPEN",
+      copy: "一座以資料雲、毛玻璃與互動節奏構成的品牌樣板首頁。",
+      kicker: "資料雲 01",
+      name: "首頁入口",
+      text: "用抽象場景建立第一印象，保留後續延展的空間。",
+      meta: "滑動探索",
+      mode: "cloud"
+    },
+    {
+      key: "components",
+      title: "元件介紹",
+      copy: "按鈕、導覽、資料雲、游標跟隨與章節切換，先被整理成可重複使用的互動元件。",
+      kicker: "資料雲 02",
+      name: "元件介紹",
+      text: "每個元件都服務於沉浸感，而不是單純裝飾。",
+      meta: "元件層級",
+      mode: "table"
+    },
+    {
+      key: "colors",
+      title: "色彩系統",
+      copy: "以白底、霧面灰、訊號橘建立乾淨且神秘的視覺秩序，避開俗氣的黑金語言。",
+      kicker: "資料雲 03",
+      name: "色彩系統",
+      text: "橘色只作為訊號、座標與互動提示，讓畫面保持高級克制。",
+      meta: "色彩規則",
+      mode: "number"
+    },
+    {
+      key: "templates",
+      title: "版型樣板",
+      copy: "將首頁、資訊面板、分類入口與互動展示整理成可替換品牌與內容的版型框架。",
+      kicker: "資料雲 04",
+      name: "版型樣板介紹",
+      text: "同一套視覺語言可以延伸為品牌介紹、活動頁或產品展示頁。",
+      meta: "版型延展",
+      mode: "circuit"
+    },
+    {
+      key: "contact",
+      title: "聯繫我們",
+      copy: "最後收束成明確的聯繫入口，讓概念展示能自然轉向提案或合作。",
+      kicker: "資料雲 05",
+      name: "聯繫我們",
+      text: "保留神秘感，但在結尾給出清楚的下一步。",
+      meta: "建立連結",
+      mode: "deep"
+    }
+  ];
+
+  const stage = document.querySelector(".stage");
+  const titleEl = document.getElementById("panel-title");
+  const copyEl = document.getElementById("panel-copy");
+  const metaEl = document.getElementById("panel-meta");
+  const nextBtn = document.getElementById("next-page-btn");
+  const subpageSheet = document.getElementById("subpage-sheet");
+  const subpageKicker = document.getElementById("subpage-kicker");
+  const subpageTitle = document.getElementById("subpage-title");
+  const subpageCopy = document.getElementById("subpage-copy");
+  const subpageBack = document.getElementById("subpage-back");
+  const buttons = [...document.querySelectorAll("#side-nav button")];
+  const orbit = document.getElementById("nav-orbit");
+  const plate = document.getElementById("chapter-plate");
+  const kickerEl = document.getElementById("chapter-kicker");
+  const nameEl = document.getElementById("chapter-name");
+  const textEl = document.getElementById("chapter-text");
+  const cursorOrb = document.getElementById("cursor-orb");
+  const canvas = document.getElementById("cloud-canvas");
+  const ctx = canvas.getContext("2d");
+
+  let activeIndex = 0;
+  let targetIndex = 0;
+  let lastStepAt = 0;
+  let mouseX = 0;
+  let mouseY = 0;
+  let smoothMouseX = 0;
+  let smoothMouseY = 0;
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+
+  const points = Array.from({ length: 560 }, (_, i) => {
+    const t = i + .5;
+    const phi = Math.acos(1 - 2 * t / 560);
+    const theta = Math.PI * (1 + Math.sqrt(5)) * t;
+    return {
+      x: Math.cos(theta) * Math.sin(phi),
+      y: Math.sin(theta) * Math.sin(phi),
+      z: Math.cos(phi),
+      seed: Math.random(),
+      size: 1 + Math.random() * 1.7
+    };
+  });
+
+  function positionOrbit(btn){
+    if (!btn || !orbit) return;
+    const navBox = document.getElementById("side-nav").getBoundingClientRect();
+    const btnBox = btn.getBoundingClientRect();
+    const centerY = btnBox.top - navBox.top + btnBox.height / 2;
+    orbit.style.top = (centerY - orbit.offsetHeight / 2) + "px";
+  }
+
+  function setActiveNav(key){
+    buttons.forEach(btn => btn.classList.toggle("active", btn.dataset.key === key));
+    const activeBtn = buttons.find(btn => btn.dataset.key === key);
+    if (activeBtn) positionOrbit(activeBtn);
+  }
+
+  function swapPanel(content, compact, meta){
+    titleEl.classList.add("fade");
+    copyEl.classList.add("fade");
+    plate.classList.add("is-switching");
+    setTimeout(() => {
+      titleEl.innerHTML = content.title;
+      titleEl.classList.toggle("compact-title", compact);
+      copyEl.textContent = content.copy;
+      nextBtn.classList.toggle("is-disabled", activeIndex === chapters.length - 1);
+      nextBtn.textContent = activeIndex === chapters.length - 1 ? "已到最後一頁" : "進入下一頁";
+      metaEl.textContent = meta;
+      kickerEl.textContent = content.kicker;
+      nameEl.textContent = content.name;
+      textEl.textContent = content.text;
+      titleEl.classList.remove("fade");
+      copyEl.classList.remove("fade");
+      plate.classList.remove("is-switching");
+    }, 190);
+  }
+
+  function setChapter(nextIndex){
+    const index = Math.max(0, Math.min(chapters.length - 1, nextIndex));
+    if (index === activeIndex) return;
+    activeIndex = index;
+    targetIndex = index;
+    const chapter = chapters[index];
+    setActiveNav(chapter.key);
+    swapPanel(chapter, chapter.key !== "home", chapter.meta);
+  }
+
+  function stepChapter(direction){
+    const now = Date.now();
+    if (now - lastStepAt < 560) return;
+    lastStepAt = now;
+    setChapter(activeIndex + direction);
+  }
+
+  function openSubpage(){
+    window.scrollTo(0, 0);
+    const nextIndex = Math.min(activeIndex + 1, chapters.length - 1);
+    const nextChapter = chapters[nextIndex];
+    subpageKicker.textContent = nextChapter.kicker;
+    subpageTitle.textContent = nextChapter.title.replace(/<br\s*\/?>/gi, " ");
+    subpageCopy.textContent = nextChapter.copy;
+    subpageSheet.setAttribute("aria-hidden", "false");
+    stage.classList.add("page-open");
+  }
+
+  function closeSubpage(){
+    stage.classList.remove("page-open");
+    subpageSheet.setAttribute("aria-hidden", "true");
+  }
+
+  buttons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const index = chapters.findIndex(chapter => chapter.key === btn.dataset.key);
+      setChapter(index);
+    });
+  });
+
+  nextBtn.addEventListener("click", () => {
+    openSubpage();
+  });
+
+  subpageBack.addEventListener("click", closeSubpage);
+
+  window.addEventListener("wheel", event => {
+    if (Math.abs(event.deltaY) < 18) return;
+    event.preventDefault();
+    stepChapter(event.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+
+  let touchStartY = 0;
+  window.addEventListener("touchstart", event => {
+    touchStartY = event.touches[0].clientY;
+  }, { passive: true });
+
+  window.addEventListener("touchmove", event => {
+    const delta = touchStartY - event.touches[0].clientY;
+    if (Math.abs(delta) < 54) return;
+    stepChapter(delta > 0 ? 1 : -1);
+    touchStartY = event.touches[0].clientY;
+  }, { passive: true });
+
+  window.addEventListener("keydown", event => {
+    if (event.key === "ArrowDown" || event.key === "PageDown") stepChapter(1);
+    if (event.key === "ArrowUp" || event.key === "PageUp") stepChapter(-1);
+  });
+
+  window.addEventListener("pointermove", event => {
+    mouseX = event.clientX / window.innerWidth - .5;
+    mouseY = event.clientY / window.innerHeight - .5;
+    cursorOrb.style.opacity = "1";
+    cursorOrb.style.transform = `translate(${event.clientX}px, ${event.clientY}px)`;
+  });
+
+  window.addEventListener("pointerleave", () => {
+    cursorOrb.style.opacity = "0";
+  });
+
+  function resizeCanvas(){
+    const rect = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.floor(rect.width);
+    height = Math.floor(rect.height);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    positionOrbit(buttons[activeIndex]);
+  }
+
+  function rotatePoint(point, t, sceneMix){
+    const chapter = chapters[Math.round(sceneMix)];
+    let x = point.x;
+    let y = point.y;
+    let z = point.z;
+    const phase = t * .00022 + sceneMix * .18;
+    const wave = Math.sin(t * .0014 + point.seed * 9 + sceneMix) * .075;
+
+    if (chapter.mode === "pulse") {
+      x *= 1 + Math.sin(y * 4 + t * .003) * .13;
+      y *= .76 + wave;
+    } else if (chapter.mode === "table") {
+      y *= .48;
+      z *= 1.24;
+      x += Math.sin(point.seed * 15) * .07;
+    } else if (chapter.mode === "number") {
+      y += Math.sin(point.seed * 22 + t * .0018) * .18;
+      x *= .72 + Math.abs(z) * .35;
+    } else if (chapter.mode === "circuit") {
+      x = Math.round(x * 7) / 7 + Math.sin(t * .001 + point.seed * 10) * .018;
+      y = Math.round(y * 7) / 7 + Math.cos(t * .0012 + point.seed * 8) * .018;
+    } else if (chapter.mode === "deep") {
+      y *= 1.26;
+      x *= .72 + Math.sin((y + t * .0008) * 4) * .08;
+    } else {
+      x *= 1 + wave;
+      y *= 1 + wave * .6;
+    }
+
+    smoothMouseX += (mouseX - smoothMouseX) * .035;
+    smoothMouseY += (mouseY - smoothMouseY) * .035;
+
+    const rotY = phase + smoothMouseX * .8;
+    const rotX = -.14 + smoothMouseY * .55;
+    const cy = Math.cos(rotY);
+    const sy = Math.sin(rotY);
+    const cx = Math.cos(rotX);
+    const sx = Math.sin(rotX);
+
+    const x1 = x * cy - z * sy;
+    const z1 = x * sy + z * cy;
+    const y1 = y * cx - z1 * sx;
+    const z2 = y * sx + z1 * cx;
+    return { x: x1, y: y1, z: z2, seed: point.seed, size: point.size };
+  }
+
+  function drawGlyph(mode, cx, cy, radius, t){
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = "rgba(250,129,47,.72)";
+    ctx.fillStyle = "rgba(250,129,47,.8)";
+    ctx.lineWidth = 1.4;
+
+    if (mode === "pulse") {
+      ctx.beginPath();
+      for (let i = -8; i <= 8; i++) {
+        const x = i * radius * .065;
+        const y = Math.sin(i * .85 + t * .004) * radius * .08;
+        i === -8 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.strokeRect(-radius * .32, -radius * .19, radius * .64, radius * .38);
+    } else if (mode === "table") {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, radius * .34, radius * .18, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * Math.PI * 2 + t * .001;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * radius * .28, Math.sin(a) * radius * .14, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (mode === "number") {
+      ctx.font = "700 19px 'Baloo 2', sans-serif";
+      ["08", "21", "36", "55", "88"].forEach((num, i) => {
+        const a = i / 5 * Math.PI * 2 + t * .0008;
+        ctx.fillText(num, Math.cos(a) * radius * .28 - 10, Math.sin(a) * radius * .2 + 6);
+      });
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * .32, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (mode === "circuit") {
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-radius * .32, i * radius * .07);
+        ctx.lineTo(radius * .32, i * radius * .07);
+        ctx.stroke();
+        ctx.strokeRect(i * radius * .11 - 5, i % 2 ? -radius * .2 : radius * .12, 10, 10);
+      }
+    } else if (mode === "deep") {
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * (.12 + i * .1), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(-radius * .34, radius * .18);
+      for (let i = -7; i <= 7; i++) {
+        ctx.lineTo(i * radius * .05, radius * .18 + Math.sin(i + t * .003) * 7);
+      }
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * .28, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * .13, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillRect(-3, -3, 6, 6);
+    }
+    ctx.restore();
+  }
+
+  function render(t){
+    ctx.clearRect(0, 0, width, height);
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+
+    const cx = width * .52;
+    const cy = height * .48;
+    const radius = Math.min(width, height) * .34;
+    const chapter = chapters[activeIndex];
+    const sceneMix = targetIndex;
+    const projected = points.map(point => {
+      const p = rotatePoint(point, t, sceneMix);
+      const depth = (p.z + 1) / 2;
+      const scale = .58 + depth * .66;
+      return {
+        x: cx + p.x * radius * scale,
+        y: cy + p.y * radius * scale,
+        z: p.z,
+        depth,
+        seed: p.seed,
+        size: p.size * (.78 + depth)
+      };
+    }).sort((a, b) => a.z - b.z);
+
+    ctx.strokeStyle = "rgba(72,72,72,.08)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i < projected.length; i += 8) {
+      const a = projected[i];
+      for (let j = i + 8; j < Math.min(projected.length, i + 54); j += 8) {
+        const b = projected[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < radius * .18 && Math.abs(a.z - b.z) < .22) {
+          ctx.globalAlpha = (1 - dist / (radius * .18)) * .48;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    projected.forEach(point => {
+      const isOrange = point.seed > .72 || point.depth > .86;
+      ctx.globalAlpha = .22 + point.depth * .72;
+      ctx.fillStyle = isOrange ? "#FA812F" : "#777777";
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, point.size, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = "rgba(250,129,47,.22)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * .83, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, radius * .86, radius * .28, Math.sin(t * .00025) * .35, 0, Math.PI * 2);
+    ctx.stroke();
+
+    drawGlyph(chapter.mode, cx, cy, radius, t);
+    ctx.restore();
+    requestAnimationFrame(render);
+  }
+
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+  positionOrbit(buttons[0]);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => positionOrbit(buttons[activeIndex]));
+  }
+  requestAnimationFrame(render);
+</script>
+</body>
+</html>
